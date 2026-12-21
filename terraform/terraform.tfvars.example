@@ -1,0 +1,23 @@
+# Copy to terraform.tfvars (git-ignored). Never put the API token in this file:
+# export TF_VAR_hcloud_token=... instead.
+
+name_prefix          = "demo"
+location             = "fsn1"
+network_zone         = "eu-central"
+admin_ssh_public_key = "ssh-ed25519 AAAA...replace-with-your-public-key admin@example.com"
+
+# Your own fixed addresses (documentation range shown).
+admin_cidrs = ["198.51.100.10/32"]
+
+# Replace with the current published ranges of your CDN.
+cdn_cidrs = ["192.0.2.0/24"]
+
+# Set to false once the admin VPN works.
+allow_admin_ssh_on_wan = true
+
+# Optional: override segments and servers, see variables.tf for the shape.
+# A value here replaces the whole default map, so list every server.
+# app_servers = {
+#   app-prod  = { segment = "prod", private_ip = "10.10.1.20" }
+#   app-stage = { segment = "stage", private_ip = "10.20.1.20" }
+# }

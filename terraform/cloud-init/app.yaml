@@ -1,0 +1,32 @@
+#cloud-config
+# Minimal first-boot hardening. No package operations here: the server has no
+# internet path until the firewall VM is configured for outbound NAT.
+users:
+  - name: ${admin_user}
+    groups: [sudo]
+    shell: /bin/bash
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ${admin_ssh_key}
+
+write_files:
+  - path: /etc/ssh/sshd_config.d/10-hardening.conf
+    permissions: "0644"
+    content: |
+      PermitRootLogin no
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PubkeyAuthentication yes
+      MaxAuthTries 3
+      X11Forwarding no
+  - path: /etc/systemd/resolved.conf.d/10-firewall-dns.conf
+    permissions: "0644"
+    content: |
+      [Resolve]
+      DNS=${firewall_ip}
+      DNSSEC=no
+
+runcmd:
+  - systemctl restart ssh
+  - systemctl restart systemd-resolved
